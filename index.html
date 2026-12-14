@@ -126,7 +126,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 .day.today-d{color:var(--ink);font-weight:600}
 
 /* special days */
-#intro .count{font-size:var(--fs-s);margin:-20px 0 32px;max-width:none}
+#intro .count{font-size:var(--fs-s);margin:-20px 0 24px;max-width:none}
+.together{font:inherit;font-size:var(--fs-b);font-variant-numeric:tabular-nums;color:var(--ink);background:var(--surface);border:0;border-radius:var(--radius);padding:12px 24px;margin:0 0 32px;transition:transform 160ms var(--ease-out),background-color 160ms var(--ease-out)}
+.together:hover{background:#fff}
+.together:active{transform:scale(0.97)}
+.together small{display:block;font-size:var(--fs-s);color:var(--muted)}
 .special{display:grid;gap:6px;background:var(--accent);color:var(--accent-ink);border-radius:var(--radius);padding:20px 24px;margin-bottom:24px;max-width:46ch}
 .special strong{font-family:var(--font-display);font-weight:500;font-size:var(--fs-m);line-height:1.15}
 #ytbox{position:fixed;left:-400px;top:0;width:200px;height:200px;border:0;opacity:0;pointer-events:none}
@@ -172,6 +176,7 @@ noscript{position:fixed;inset:0;z-index:50;display:grid;place-items:center;backg
       <h1 id="introTitle">Bom dia, minha princesa</h1>
       <p id="introSub"></p>
       <p class="count" id="introCount"></p>
+      <button type="button" class="together" id="introTogether" hidden><span id="togetherValue"></span><small>toque para ver em outra medida</small></button>
       <button type="button" class="btn" id="btnOpen">Abrir meu bilhete</button>
     </div>
   </section>
@@ -433,15 +438,45 @@ function renderIntro(){
     const next = SPECIALS.map(x => ({ x, n: daysUntil(x) })).sort((a, b) => a.n - b.n)[0];
     parts.push(next.n === 1 ? `Falta 1 dia para ${next.x.short}` : `Faltam ${next.n} dias para ${next.x.short}`);
   }
-  if (TOGETHER_SINCE){
-    const since = new Date(TOGETHER_SINCE + "T00:00:00");
-    const days = Math.floor((today0 - since) / 864e5);
-    if (days >= 0) parts.push(`Juntos há ${days.toLocaleString("pt-BR")} dias`);
-  }
   $("#introCount").textContent = parts.join(" · ");
   $("#introCount").hidden = parts.length === 0;
 }
 renderIntro();
+
+// "Juntos há ...": tap to cycle through years/months/days, hours, minutes and seconds (live).
+const TOGETHER_UNITS = ["detalhe","meses","dias","horas","minutos","segundos"];
+let togetherUnit = 0;
+try { togetherUnit = Math.max(0, TOGETHER_UNITS.indexOf(localStorage.getItem("luiza-unit"))); } catch(e){}
+const plural = (n, one, many) => `${n.toLocaleString("pt-BR")} ${n === 1 ? one : many}`;
+function togetherText(){
+  const since = new Date(TOGETHER_SINCE + "T00:00:00"), now = new Date();
+  const ms = now - since;
+  switch (TOGETHER_UNITS[togetherUnit]){
+    case "meses": { const m = (now.getFullYear() - since.getFullYear()) * 12 + now.getMonth() - since.getMonth() - (now.getDate() < since.getDate() ? 1 : 0); return plural(m, "mês", "meses"); }
+    case "dias": return plural(Math.floor(ms / 864e5), "dia", "dias");
+    case "horas": return plural(Math.floor(ms / 36e5), "hora", "horas");
+    case "minutos": return plural(Math.floor(ms / 6e4), "minuto", "minutos");
+    case "segundos": return plural(Math.floor(ms / 1e3), "segundo", "segundos");
+    default: {
+      let y = now.getFullYear() - since.getFullYear(), mo = now.getMonth() - since.getMonth(), d = now.getDate() - since.getDate();
+      if (d < 0) { mo--; d += new Date(now.getFullYear(), now.getMonth(), 0).getDate(); }
+      if (mo < 0) { y--; mo += 12; }
+      return `${plural(y, "ano", "anos")}, ${plural(mo, "mês", "meses")} e ${plural(d, "dia", "dias")}`;
+    }
+  }
+}
+const togetherBtn = $("#introTogether");
+function renderTogether(){ $("#togetherValue").textContent = `Juntos há ${togetherText()}`; }
+if (TOGETHER_SINCE && new Date(TOGETHER_SINCE + "T00:00:00") <= new Date()){
+  togetherBtn.hidden = false;
+  renderTogether();
+  togetherBtn.addEventListener("click", () => {
+    togetherUnit = (togetherUnit + 1) % TOGETHER_UNITS.length;
+    try { localStorage.setItem("luiza-unit", TOGETHER_UNITS[togetherUnit]); } catch(e){}
+    renderTogether();
+  });
+  setInterval(() => { if (!document.hidden && $("#intro").classList.contains("is-active")) renderTogether(); }, 1000);
+}
 
 /* ---------- Mood grid ---------- */
 const grid = $("#grid");
