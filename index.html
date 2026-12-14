@@ -391,9 +391,9 @@ function greeting(){
 
 /* ---------- Special days, countdown and phrase of the day ---------- */
 // Optional: the day they started dating, "YYYY-MM-DD". Empty hides the "juntos há N dias" counter.
-const TOGETHER_SINCE = "";
+const TOGETHER_SINCE = "2022-07-06";
 const SPECIALS = [
-  { m:7, d:6, short:"o nosso aniversário de namoro",
+  { m:7, d:6, since:2022, short:"o nosso aniversário de namoro",
     introTitle:"Feliz aniversário de namoro, minha princesa!", introSub:"Hoje o bilhete é todo de amor.",
     bannerTitle:"Hoje é o nosso dia",
     bannerText:"Cada dia ao seu lado é um presente, e hoje eu comemoro o dia em que a minha vida ficou mais bonita. Te amo muito.",
@@ -426,7 +426,8 @@ function daysUntil(sp){
 function renderIntro(){
   const sp = todaySpecial;
   $("#introTitle").textContent = sp ? sp.introTitle : "Bom dia, minha princesa";
-  $("#introSub").textContent = sp ? sp.introSub : PHRASES[dayNum % PHRASES.length];
+  const yrs = sp && sp.since ? today0.getFullYear() - sp.since : 0;
+  $("#introSub").textContent = sp ? (yrs > 0 ? `Hoje fazemos ${yrs} ${yrs === 1 ? "ano" : "anos"} juntos.` : sp.introSub) : PHRASES[dayNum % PHRASES.length];
   const parts = [];
   if (!sp){
     const next = SPECIALS.map(x => ({ x, n: daysUntil(x) })).sort((a, b) => a.n - b.n)[0];
