@@ -11,6 +11,8 @@
 <meta property="og:description" content="Um bilhete de bom dia só para a minha princesa.">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 28C5 20 3 13 7 8.500 10 5 14.500 5.500 16 9.500 17.500 5.500 22 5 25 8.500 29 13 27 20 16 28Z' fill='%23d6456b'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://www.youtube.com">
+<link rel="preconnect" href="https://i.ytimg.com">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;1,9..144,500&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
@@ -694,6 +696,7 @@ const TRACKS = [
 
 const Music = (() => {
   let ctx, out, timer, idx = 0, playing = false, step = 0, bar = 0, nextTime = 0, el = null;
+  let bridging = false;
   let yt = null, ytReady = false, ytBroken = !/^https?:$/.test(location.protocol), ytLoaded = "", ytErrors = 0;
   const synthIdx = TRACKS.findIndex(t => !t.yt);
   const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
@@ -709,7 +712,7 @@ const Music = (() => {
         playerVars: { playsinline: 1, controls: 0, rel: 0, disablekb: 1, fs: 0 },
         events: {
           onReady(){ ytReady = true; if (playing && isYT()) startTrack(); },
-          onStateChange(e){ if (e.data === 0 && playing) nextTrack(); if (e.data === 1) ytErrors = 0; },
+          onStateChange(e){ if (e.data === 0 && playing) nextTrack(); if (e.data === 1) { ytErrors = 0; endBridge(); } },
           onError(){
             ytErrors++;
             if (ytErrors >= TRACKS.length - 1) { ytBroken = true; idx = synthIdx; } else idx = (idx + 1) % TRACKS.length;
@@ -784,6 +787,7 @@ const Music = (() => {
     if (cur.yt){
       loadYT();
       if (ytReady){ yt.loadVideoById(cur.yt); ytLoaded = cur.yt; }
+      startBridge();
       return;
     }
     init();
@@ -795,7 +799,30 @@ const Music = (() => {
     timer = setInterval(() => schedule(cur), 100);
   }
 
+  // While the video is still loading, a soft synthesized melody plays and fades out as soon as the song starts.
+  function startBridge(){
+    if (synthIdx < 0) return;
+    init();
+    ctx.resume();
+    bridging = true;
+    step = 0; bar = 0; nextTime = ctx.currentTime + 0.1;
+    out.gain.cancelScheduledValues(ctx.currentTime);
+    out.gain.setValueAtTime(out.gain.value, ctx.currentTime);
+    out.gain.linearRampToValueAtTime(0.5, ctx.currentTime + 1);
+    timer = setInterval(() => schedule(TRACKS[synthIdx]), 100);
+  }
+  function endBridge(){
+    if (!bridging) return;
+    bridging = false;
+    out.gain.cancelScheduledValues(ctx.currentTime);
+    out.gain.setValueAtTime(out.gain.value, ctx.currentTime);
+    out.gain.linearRampToValueAtTime(0, ctx.currentTime + 1.5);
+    const t = timer;
+    setTimeout(() => { if (timer === t) { clearInterval(timer); timer = null; } }, 1700);
+  }
+
   function stopSources(){
+    bridging = false;
     if (timer){ clearInterval(timer); timer = null; }
     if (el){ el.pause(); el = null; }
     if (yt && ytReady) { try { yt.pauseVideo(); } catch(e){} }
