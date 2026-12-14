@@ -125,6 +125,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 .day .slot.empty{background:transparent;box-shadow:inset 0 0 0 2px rgba(122,79,97,.28)}
 .day.today-d{color:var(--ink);font-weight:600}
 
+/* special days */
+#intro .count{font-size:var(--fs-s);margin:-20px 0 32px;max-width:none}
+.special{display:grid;gap:6px;background:var(--accent);color:var(--accent-ink);border-radius:var(--radius);padding:20px 24px;margin-bottom:24px;max-width:46ch}
+.special strong{font-family:var(--font-display);font-weight:500;font-size:var(--fs-m);line-height:1.15}
+#ytbox{position:fixed;left:-400px;top:0;width:200px;height:200px;border:0;opacity:0;pointer-events:none}
+
 /* music */
 .music{position:fixed;top:16px;right:16px;z-index:20;display:flex;align-items:center;gap:8px;background:var(--surface);border-radius:var(--radius);padding:6px 6px 6px 18px}
 .music .name{font-size:var(--fs-s);font-weight:600;max-width:20ch;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -146,6 +152,7 @@ noscript{position:fixed;inset:0;z-index:50;display:grid;place-items:center;backg
 <body>
 <a class="skip" href="#mood">Pular para as escolhas</a>
 <div class="garden" id="garden" aria-hidden="true"></div>
+<div id="ytbox" aria-hidden="true"></div>
 <div class="hearts" id="hearts" aria-hidden="true"></div>
 
 <div class="music" id="music">
@@ -163,7 +170,8 @@ noscript{position:fixed;inset:0;z-index:50;display:grid;place-items:center;backg
     <div class="wrap">
       <svg class="big-heart" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 28C5 20 3 13 7 8.500 10 5 14.500 5.500 16 9.500 17.500 5.500 22 5 25 8.500 29 13 27 20 16 28Z" fill="#d6456b"/></svg>
       <h1 id="introTitle">Bom dia, minha princesa</h1>
-      <p>Tem um bilhete esperando por você.</p>
+      <p id="introSub"></p>
+      <p class="count" id="introCount"></p>
       <button type="button" class="btn" id="btnOpen">Abrir meu bilhete</button>
     </div>
   </section>
@@ -180,6 +188,7 @@ noscript{position:fixed;inset:0;z-index:50;display:grid;place-items:center;backg
     <div class="wrap">
       <div class="result-cat" id="resultCat"></div>
       <div>
+        <div class="special" id="special" hidden><strong id="specialTitle"></strong><span id="specialText"></span></div>
         <p class="today" id="todayLine"></p>
         <h2 id="resultTitle"></h2>
         <p class="msg" id="resultMsg"></p>
@@ -264,6 +273,82 @@ const MOODS = [
       ["Quando o sono bater, vai dormir","Seu corpo está pedindo carinho. Atende o pedido, princesa, e depois me conta como foi o seu soninho."]
     ] }
 ];
+const MORE_MSGS = {
+  felizinha:[
+    ["Seu riso é o meu som favorito","Se eu pudesse, guardava a sua gargalhada num potinho pra ouvir quando bate saudade. Continua rindo assim, princesa."],
+    ["Hoje você está de cara nova","É a felicidade que deixa tudo mais bonito em você. Vai lá, brilha, que o dia é seu."],
+    ["Contagia o dia inteiro","Esse seu astral bom chega até aqui. Passa um pouquinho dele pra todo mundo, mas o melhor pedaço fica comigo, tá?"],
+    ["Que dia gostoso de te amar","Quando você está feliz, o meu amor por você parece que aumenta ainda mais. E olha que já era enorme."],
+    ["Você merece todas as coisas boas","Hoje o universo está a seu favor, princesa. Aproveita, sorri e agradece por ser tão amada."],
+    ["O melhor tipo de bom dia","É saber que você acordou feliz. Esse é o meu presente favorito, todo dia."],
+    ["Sorriso de princesa","Não existe coroa que brilhe mais do que o seu sorriso. Usa ele o dia inteiro."],
+    ["Eu também estou feliz!","A sua alegria é contagiante, e agora eu estou sorrindo aqui sem nem saber direito por quê. É por você, claro."],
+    ["Hoje o céu está do seu tamanho","Com esse astral, nada te segura. Vai com tudo e depois me conta como foi."],
+    ["Guarda essa alegria","Se o dia apertar mais tarde, lembra de agora, desse sorriso. Ele ainda vai estar aí."],
+    ["Ai, que coisa boa de ver","Mesmo sem te ver, eu sei que o seu rosto está iluminado. Só de imaginar, já fico com um sorrisão aqui."],
+    ["Dia de festa no coração","Que o seu coração fique em festa o dia todo, e que eu esteja nos seus melhores pensamentos."],
+    ["Seu bom humor me ganhou","De novo, e como sempre. Você tem esse dom de me conquistar todo santo dia."],
+    ["Felizinha e linda","Combinação perfeita. Aproveita cada minuto e manda notícias, que eu quero saber de tudo."],
+    ["Hoje a vida está de bom humor","E tudo bem aproveitar. Você merece dias leves como esse, princesa."],
+    ["Um dia, um sorriso, um amor","Basta isso pra eu ficar bem: você sorrindo e eu amando você, do jeitinho de sempre."]
+  ],
+  carente:[
+    ["Meu abraço está a caminho","Fecha os olhos, respira fundo e sente: é o meu abraço chegando. Ele não demora."],
+    ["Saudade também é amor","Se hoje bateu aquela vontade de colo, saiba que eu sinto a mesma coisa de você. A gente se encontra logo."],
+    ["Pode vir quando quiser","O meu ombro é seu, a hora que for. Sem pressa, sem explicação, só vem."],
+    ["Estou pensando em você agora","Pode acreditar: nesse exato momento, você está nos meus pensamentos. Você nunca sai de lá."],
+    ["Dia de se sentir amada","E você é, muito. Hoje eu vou te lembrar disso de todas as formas que eu conseguir."],
+    ["Eu cuido do seu coração","Ele é pequeno, delicado e o mais precioso que eu conheço. Deixa comigo."],
+    ["Um cafuné virtual pra você","Imagina meus dedinhos no seu cabelo, devagarinho, até você relaxar. Funcionou? Se não, eu repito."],
+    ["Não precisa fingir que está bem","Comigo você pode ser inteira: feliz, triste, carente, tudo. Eu amo todas as versões de você."],
+    ["Já já estou aí","Nem que seja em pensamento, eu chego rapidinho. E assim que der, chego de verdade."],
+    ["Você tem um lugar só seu","No meu coração, no meu dia e nos meus planos. Ninguém ocupa e ninguém ocuparia."],
+    ["Hoje o mimo é dobrado","Dobro de carinho, dobro de beijo e dobro de paciência. Pode pedir, que eu entrego."],
+    ["Vem pro meu colinho","Aqui é quentinho, tem cheiro de casa e ninguém te julga. Fica o tempo que precisar."],
+    ["Sentiu falta? Eu também","Tá registrado: a saudade é recíproca. Vamos matar ela logo, com muito abraço."],
+    ["Pede, que eu faço","Quer conversar, quer um áudio, quer silêncio junto? É só dizer, princesa."],
+    ["Você me faz falta","E isso só prova o quanto você é importante. Fica firme que o encontro vem aí."],
+    ["Meu amor, é só chamar","Eu sempre atendo, sempre respondo e sempre largo tudo por você. Pode contar."]
+  ],
+  dismicosta:[
+    ["Tá com o pavio curto, é?","Tudo bem, acontece. Respira três vezes e me conta quem foi que mexeu com você."],
+    ["Guarda a faca, princesa","Hoje o mundo está desafiando, mas você é mais forte. E eu estou do seu lado, sempre."],
+    ["Mau humor autorizado","Hoje você pode ficar emburrada, reclamar de tudo e ainda ser a mais linda. Eu apoio."],
+    ["Eu pego as suas brigas","Brincadeira, mas só um pouquinho. Conta o que aconteceu que eu fico do seu lado."],
+    ["Dia difícil, mas você é mais","Mais forte, mais esperta e mais bonita que qualquer problema. Respira e segue."],
+    ["Fica tranquila, eu estou aqui","Não precisa explicar o motivo agora. Quando quiser falar, eu escuto com carinho e paciência."],
+    ["Princesa, mas guerreira","Hoje o lado guerreiro acordou, e eu admiro demais. Mas lembra de guardar a espada no fim do dia."],
+    ["Vai passar, eu prometo","Todo mau humor passa, e o seu sempre passa mais rápido quando eu mando um beijo."],
+    ["Quem irritou a minha princesa?","Eu quero nome, sobrenome e endereço. Brincadeira... mas me conta tudo."],
+    ["Isso é só cansaço de bravinha","E bravinha você é uma graça. Toma uma água, respira e depois me liga."],
+    ["Hoje o filtro está desligado","Pode falar o que quiser, do jeito que quiser. Eu escuto tudo e ainda dou razão."],
+    ["Brava e linda, que perigo","Quando você está assim, eu só consigo admirar. Mas calma, que o carinho cura."],
+    ["Passa a raiva pra mim","Eu seguro um pouquinho pra você. Em troca, quero um sorriso mais tarde, combinado?"],
+    ["Dia de chocolate e paciência","Eu tenho os dois pra você, em grande quantidade. É só avisar onde entrego."],
+    ["Princesa com garras","Elas fazem parte do seu charme. Só lembra que comigo as garras podem descansar."],
+    ["Seu mau humor tem coração","Porque no fundo é cuidado e é verdade. Eu entendo e amo mesmo assim."]
+  ],
+  cansadinha:[
+    ["Tira o pé do acelerador","O mundo não vai acabar se você desacelerar um pouquinho. Eu seguro as pontas aqui."],
+    ["Cobertor, chá e carinho","É a receita de hoje, princesa. Pode seguir à risca, que eu mando o carinho de longe."],
+    ["Você faz demais, sabia?","Eu vejo o quanto você se esforça, e admiro. Hoje é dia de se dar um descanso."],
+    ["Soninho merecido","Se der pra tirar um cochilo, tira. O corpo agradece e eu também, porque você acorda mais linda."],
+    ["Cuida de você hoje","Água, comida, pausa, respiro. O básico bem feito já é muita coisa."],
+    ["Não precisa ser produtiva hoje","Descansar também é conquista. Eu tenho orgulho de você do mesmo jeito."],
+    ["Vai com menos e está tudo bem","Faz o possível, deixa o resto pra depois. Ninguém merece mais cuidado do que você."],
+    ["Bateria baixa, coração cheio","O seu corpo cansou, mas o seu coração continua enorme. Recarrega com calma."],
+    ["Deita um pouquinho","Fecha os olhos por cinco minutos e imagina o meu abraço. Prometo que ajuda."],
+    ["Eu seguro o mundo pra você","Pelo menos por um dia. Descansa e deixa que eu cuido do resto, de longe mas com amor."],
+    ["Um dia de cada vez","E hoje o seu dia é de ir devagarzinho. Sem pressa, sem culpa."],
+    ["Descanso é prioridade","Põe na lista de hoje, em primeiro lugar. Tudo o mais pode esperar."],
+    ["Sonha comigo hoje à noite","Mas antes, descansa bastante. Eu espero você no sonho com um abraço."],
+    ["Hoje o mimo é pra você","Faz um carinho em si mesma: um banho quente, uma música gostosa ou um doce. Você merece."],
+    ["Respira e relaxa","Solta os ombros, destrava a mandíbula e deixa o corpo mole. Já melhorou? Eu sei que sim."],
+    ["Cansada, mas sempre incrível","O cansaço passa, e o que você é continua. Eu te admiro muito, princesa."]
+  ]
+};
+MOODS.forEach(m => m.msgs.push(...MORE_MSGS[m.id]));
+
 // One message per mood per day; it changes every day and cycles through all eight.
 function msgFor(m){
   const [title, text] = m.msgs[(dayNum + MOODS.indexOf(m) * 3) % m.msgs.length];
@@ -304,6 +389,59 @@ function greeting(){
   return h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite";
 }
 
+/* ---------- Special days, countdown and phrase of the day ---------- */
+// Optional: the day they started dating, "YYYY-MM-DD". Empty hides the "juntos há N dias" counter.
+const TOGETHER_SINCE = "";
+const SPECIALS = [
+  { m:7, d:6, short:"o nosso aniversário de namoro",
+    introTitle:"Feliz aniversário de namoro, minha princesa!", introSub:"Hoje o bilhete é todo de amor.",
+    bannerTitle:"Hoje é o nosso dia",
+    bannerText:"Cada dia ao seu lado é um presente, e hoje eu comemoro o dia em que a minha vida ficou mais bonita. Te amo muito.",
+    wa:"Feliz aniversário de namoro, meu amor!" },
+  { m:10, d:12, short:"o seu aniversário",
+    introTitle:"Feliz aniversário, minha princesa!", introSub:"Hoje o bilhete é um presente.",
+    bannerTitle:"Hoje o dia é todo seu",
+    bannerText:"Que o seu dia seja tão lindo quanto você, cheio de amor, risadas e carinho. Agradeço por você existir e por fazer parte da minha vida. Te amo muito.",
+    wa:"Hoje é o meu dia, meu amor!" }
+];
+const PHRASES = [
+  "O amor está nos pequenos detalhes, e você é o meu favorito.","Todo dia eu escolho você, de novo.","Você é o meu lugar favorito.",
+  "Com você, até o ordinário vira especial.","Que o seu dia tenha a leveza que você traz para o meu.","Você é a minha calma e a minha alegria.",
+  "Amar você é a melhor decisão que eu já tomei.","O seu abraço é a minha casa.","Tem dias que eu só penso: que sorte a minha.",
+  "Você deixa a minha vida mais colorida.","A distância passa; o amor fica.","Meu coração tem o seu nome.",
+  "Qualquer lugar é bom quando você está nele.","Você é um pedacinho de céu que a vida me deu.","Hoje eu te amo mais que ontem e menos que amanhã.",
+  "O seu sorriso conserta o meu dia.","Contigo, o tempo passa mais bonito.","Você é o melhor capítulo da minha história.",
+  "Você é a luz dos meus dias.","Sorte é ter você por perto.","Você me faz querer ser melhor todo dia.",
+  "Eu e você: a combinação que deu certo.","Amar é cuidar, e eu cuido de você de todas as formas.","O que eu sinto por você não cabe em palavras.",
+  "Nada se compara ao seu carinho.","Seu cheiro, seu riso, seu jeito: tudo me encanta.","Estar com você é estar em casa.",
+  "Se você é um sonho, que eu nunca acorde.","Que dia bom pra ser amada por mim.","A vida é mais leve com você."
+];
+const today0 = (() => { const n = effNow(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); })();
+const todaySpecial = SPECIALS.find(sp => sp.m === today0.getMonth() + 1 && sp.d === today0.getDate()) || null;
+function daysUntil(sp){
+  const t = new Date(today0.getFullYear(), sp.m - 1, sp.d);
+  if (t < today0) t.setFullYear(t.getFullYear() + 1);
+  return Math.round((t - today0) / 864e5);
+}
+function renderIntro(){
+  const sp = todaySpecial;
+  $("#introTitle").textContent = sp ? sp.introTitle : "Bom dia, minha princesa";
+  $("#introSub").textContent = sp ? sp.introSub : PHRASES[dayNum % PHRASES.length];
+  const parts = [];
+  if (!sp){
+    const next = SPECIALS.map(x => ({ x, n: daysUntil(x) })).sort((a, b) => a.n - b.n)[0];
+    parts.push(next.n === 1 ? `Falta 1 dia para ${next.x.short}` : `Faltam ${next.n} dias para ${next.x.short}`);
+  }
+  if (TOGETHER_SINCE){
+    const since = new Date(TOGETHER_SINCE + "T00:00:00");
+    const days = Math.floor((today0 - since) / 864e5);
+    if (days >= 0) parts.push(`Juntos há ${days.toLocaleString("pt-BR")} dias`);
+  }
+  $("#introCount").textContent = parts.join(" · ");
+  $("#introCount").hidden = parts.length === 0;
+}
+renderIntro();
+
 /* ---------- Mood grid ---------- */
 const grid = $("#grid");
 MOODS.forEach(m => {
@@ -341,7 +479,10 @@ function renderResult(m){
   const day = msgFor(m);
   $("#resultTitle").textContent = day.title;
   $("#resultMsg").textContent = day.text;
-  const msg = `${greeting()}, meu amor! Hoje eu estou ${m.lower}.`;
+  const sp = todaySpecial;
+  $("#special").hidden = !sp;
+  if (sp){ $("#specialTitle").textContent = sp.bannerTitle; $("#specialText").textContent = sp.bannerText; }
+  const msg = sp ? `${sp.wa} Hoje eu estou ${m.lower}.` : `${greeting()}, meu amor! Hoje eu estou ${m.lower}.`;
   const base = PARTNER_WHATSAPP ? `https://wa.me/${PARTNER_WHATSAPP}` : "https://wa.me/";
   // A wa.me link cannot carry an image, but it can carry a link whose page has Open Graph tags:
   // WhatsApp then shows the mood's cat photo as a preview card inside the chat.
@@ -421,7 +562,7 @@ const HEART = (c) => `<svg viewBox="0 0 32 32" width="100%" height="100%"><path 
 const TONES = ["#e8587c","#f08aa5","#f4a9bd","#d6456b"];
 
 function floatHeart(delay = 0){
-  if (layer.childElementCount > 16) return;
+  if (layer.childElementCount > (todaySpecial ? 28 : 16)) return;
   const el = document.createElement("div");
   const size = 14 + Math.random() * 24;
   el.className = "h";
@@ -431,8 +572,8 @@ function floatHeart(delay = 0){
   layer.appendChild(el);
 }
 if (!reduceMotion){
-  for (let i = 0; i < 7; i++) floatHeart(-Math.random() * 9);
-  setInterval(() => { if (!document.hidden) floatHeart(); }, 1300);
+  for (let i = 0; i < (todaySpecial ? 14 : 7); i++) floatHeart(-Math.random() * 9);
+  setInterval(() => { if (!document.hidden) floatHeart(); }, todaySpecial ? 600 : 1300);
 }
 
 function burst(x, y, n){
@@ -453,8 +594,27 @@ function burst(x, y, n){
 }
 
 /* ---------- Music ---------- */
-// Three tracks are composed from a seed derived from today's date, so the songs change every day.
-// Optional: real files can be added to this list as { name, src:"musicas/file.mp3" }.
+// Songs are played from their official YouTube videos through the embedded player (nothing is downloaded or hosted here).
+// Three songs are picked per day, so they change every day; a track composed from today's date is the fallback.
+const SONGS = [
+  { name:"(I Just) Died in Your Arms · Cutting Crew", yt:"6dOwHzCHfgA" },
+  { name:"Perfect · Ed Sheeran", yt:"2Vv-BfVoq4g" },
+  { name:"Thinking Out Loud · Ed Sheeran", yt:"lp-EO5I60KA" },
+  { name:"Photograph · Ed Sheeran", yt:"nSDgHBxUbVQ" },
+  { name:"Tenerife Sea · Ed Sheeran", yt:"2tHes1FQfwU" },
+  { name:"Sosseguei · Jorge & Mateus", yt:"vZcjAmfkemk" },
+  { name:"Amo Noite e Dia · Jorge & Mateus", yt:"nSSceWPREBA" },
+  { name:"Os Anjos Cantam · Jorge & Mateus", yt:"ICS6uKC93w0" },
+  { name:"Propaganda · Jorge & Mateus", yt:"mQr7XemLs8s" },
+  { name:"Até Você Voltar · Henrique & Juliano", yt:"S6JpneypYvc" },
+  { name:"Flor e o Beija-Flor · Henrique & Juliano", yt:"LmRrLl8aLfE" },
+  { name:"Cuida Bem Dela · Henrique & Juliano", yt:"UxB-zF4wGUU" },
+  { name:"Até a Próxima Vida · Henrique & Juliano", yt:"pQuiUCRtvus" },
+  { name:"Just the Way You Are · Bruno Mars", yt:"LjhCEhWiKXk" },
+  { name:"All of Me · John Legend", yt:"450p7goxZqg" },
+  { name:"A Thousand Years · Christina Perri", yt:"rtOvBOTyX00" },
+  { name:"Can't Help Falling in Love · Elvis Presley", yt:"vGJTaP6anOU" }
+];
 function rng(seed){
   return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
     t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -490,13 +650,50 @@ function composeTrack(seed){
 }
 const today = effNow();
 const daySeed = today.getFullYear() * 10000 + (today.getMonth() + 1) * 100 + today.getDate();
-const TRACKS = [1, 2, 3].map(i => composeTrack(daySeed * 7 + i * 101));
+const DAILY_SONGS = 3;
+const TRACKS = [
+  ...Array.from({ length: DAILY_SONGS }, (_, i) => SONGS[(dayNum * DAILY_SONGS + i) % SONGS.length]),
+  composeTrack(daySeed * 7 + 101)
+];
 
 const Music = (() => {
   let ctx, out, timer, idx = 0, playing = false, step = 0, bar = 0, nextTime = 0, el = null;
+  let yt = null, ytReady = false, ytBroken = !/^https?:$/.test(location.protocol), ytLoaded = "", ytErrors = 0;
+  const synthIdx = TRACKS.findIndex(t => !t.yt);
   const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
   const btn = $("#btnPlay"), nameEl = $("#trackName");
+  const isYT = () => !!TRACKS[idx].yt;
 
+  /* --- YouTube embed --- */
+  function loadYT(){
+    if (yt || ytBroken || document.getElementById("ytapi")) return;
+    window.onYouTubeIframeAPIReady = () => {
+      yt = new YT.Player("ytbox", {
+        width: 200, height: 200,
+        playerVars: { playsinline: 1, controls: 0, rel: 0, disablekb: 1, fs: 0 },
+        events: {
+          onReady(){ ytReady = true; if (playing && isYT()) startTrack(); },
+          onStateChange(e){ if (e.data === 0 && playing) nextTrack(); if (e.data === 1) ytErrors = 0; },
+          onError(){
+            ytErrors++;
+            if (ytErrors >= TRACKS.length - 1) { ytBroken = true; idx = synthIdx; } else idx = (idx + 1) % TRACKS.length;
+            if (playing) startTrack();
+          }
+        }
+      });
+    };
+    const sc = document.createElement("script");
+    sc.id = "ytapi"; sc.src = "https://www.youtube.com/iframe_api"; sc.onerror = ytGiveUp;
+    document.head.appendChild(sc);
+    setTimeout(() => { if (!ytReady) ytGiveUp(); }, 9000);
+  }
+  function ytGiveUp(){
+    if (ytReady) return;
+    ytBroken = true;
+    if (playing && isYT()) { idx = synthIdx; startTrack(); }
+  }
+
+  /* --- synthesized fallback --- */
   function init(){
     if (ctx) return;
     ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -541,32 +738,43 @@ const Music = (() => {
     }
   }
 
+  /* --- playback control --- */
   function startTrack(){
     const tr = TRACKS[idx];
-    nameEl.textContent = tr.name;
+    if (tr.yt && ytBroken) idx = synthIdx;
+    const cur = TRACKS[idx];
+    nameEl.textContent = cur.name;
     stopSources();
-    if (tr.src){
-      el = new Audio(tr.src); el.loop = true; el.volume = 0.6;
-      el.play().catch(() => {});
-    } else {
-      init();
-      ctx.resume();
-      step = 0; bar = 0; nextTime = ctx.currentTime + 0.1;
-      out.gain.cancelScheduledValues(ctx.currentTime);
-      out.gain.setValueAtTime(out.gain.value, ctx.currentTime);
-      out.gain.linearRampToValueAtTime(0.9, ctx.currentTime + 1.2);
-      timer = setInterval(() => schedule(tr), 100);
+    if (cur.yt){
+      loadYT();
+      if (ytReady){ yt.loadVideoById(cur.yt); ytLoaded = cur.yt; }
+      return;
     }
+    init();
+    ctx.resume();
+    step = 0; bar = 0; nextTime = ctx.currentTime + 0.1;
+    out.gain.cancelScheduledValues(ctx.currentTime);
+    out.gain.setValueAtTime(out.gain.value, ctx.currentTime);
+    out.gain.linearRampToValueAtTime(0.9, ctx.currentTime + 1.2);
+    timer = setInterval(() => schedule(cur), 100);
   }
 
   function stopSources(){
     if (timer){ clearInterval(timer); timer = null; }
     if (el){ el.pause(); el = null; }
+    if (yt && ytReady) { try { yt.pauseVideo(); } catch(e){} }
     if (ctx && out){
       out.gain.cancelScheduledValues(ctx.currentTime);
       out.gain.setValueAtTime(out.gain.value, ctx.currentTime);
       out.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.4);
     }
+  }
+
+  function nextTrack(){
+    idx = (idx + 1) % TRACKS.length;
+    if (ytBroken && TRACKS[idx].yt) idx = synthIdx;
+    nameEl.textContent = TRACKS[idx].name;
+    if (playing) startTrack();
   }
 
   function setUI(){
@@ -576,15 +784,16 @@ const Music = (() => {
     btn.style.color = playing ? "var(--accent-ink)" : "";
   }
 
-  function play(){ playing = true; try { localStorage.setItem("luiza-music","on"); } catch(e){} startTrack(); setUI(); }
+  function play(){
+    playing = true;
+    try { localStorage.setItem("luiza-music","on"); } catch(e){}
+    if (isYT() && ytReady && ytLoaded === TRACKS[idx].yt) yt.playVideo(); else startTrack();
+    setUI();
+  }
   function pause(){ playing = false; try { localStorage.setItem("luiza-music","off"); } catch(e){} stopSources(); setUI(); }
 
   btn.addEventListener("click", () => playing ? pause() : play());
-  $("#btnNext").addEventListener("click", () => {
-    idx = (idx + 1) % TRACKS.length;
-    nameEl.textContent = TRACKS[idx].name;
-    if (playing) startTrack();
-  });
+  $("#btnNext").addEventListener("click", nextTrack);
   nameEl.textContent = TRACKS[0].name;
 
   // Browsers block sound until the first touch/click/key, so the music is started on load
@@ -593,6 +802,10 @@ const Music = (() => {
     if (!playing) return;
     if (ctx && ctx.state !== "running") ctx.resume();
     if (el && el.paused) el.play().catch(() => {});
+    if (isYT() && ytReady){
+      const st = yt.getPlayerState();
+      if (st !== 1 && st !== 3) yt.playVideo();
+    }
   }
   ["pointerdown","keydown","touchstart"].forEach(ev => document.addEventListener(ev, unlock, { passive:true }));
   document.addEventListener("visibilitychange", () => { if (!document.hidden) unlock(); });
