@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Como está meu amorzinho hoje?</title>
+<meta name="description" content="Um bilhete de bom dia só para a minha princesa: escolha o gatinho que combina com o seu humor de hoje.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#fbe6ec">
+<meta property="og:title" content="Como está meu amorzinho hoje?">
+<meta property="og:description" content="Um bilhete de bom dia só para a minha princesa.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 28C5 20 3 13 7 8.500 10 5 14.500 5.500 16 9.500 17.500 5.500 22 5 25 8.500 29 13 27 20 16 28Z' fill='%23d6456b'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;1,9..144,500&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fbe6ec;
+  --surface:#fff8fa;
+  --ink:#3b1d2a;
+  --muted:#7a4f61;
+  --accent:#d6456b;
+  --accent-ink:#ffffff;
+  --accent-hover:#bf3358;
+  --card-hover:#ffffff;
+  --heart:#e8587c;
+  --radius:28px;
+  --ease-out:cubic-bezier(0.23,1,0.32,1);
+  --ease-screen:cubic-bezier(0.77,0,0.175,1);
+  --fs-s:0.875rem;
+  --fs-b:1.125rem;
+  --fs-m:1.375rem;
+  --fs-l:clamp(2rem,5vw,3.25rem);
+  --fs-xl:clamp(2.25rem,8vw,4.75rem);
+  --font-display:"Fraunces",Georgia,serif;
+  --font-text:"Figtree",system-ui,sans-serif;
+}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-text);font-size:var(--fs-b);line-height:1.5;overflow:hidden;caret-color:var(--accent)}
+::selection{background:var(--accent);color:var(--accent-ink)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+#intro h1:focus,#mood h1:focus,#result h2:focus{outline:none}
+h1,h2{font-family:var(--font-display);font-weight:500;margin:0;text-wrap:balance}
+p{margin:0;text-wrap:pretty}
+button{font:inherit;color:inherit;cursor:pointer}
+.skip{position:absolute;left:12px;top:-60px;background:var(--ink);color:#fff;padding:10px 16px;border-radius:var(--radius);z-index:100;transition:top 160ms var(--ease-out)}
+.skip:focus{top:12px}
+
+/* floating hearts */
+.hearts{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.hearts .h.fw{opacity:0}
+.hearts .h{position:absolute;bottom:-60px;opacity:0;will-change:transform,opacity;animation:rise linear forwards}
+@keyframes rise{
+  0%{transform:translate3d(0,0,0) rotate(-8deg);opacity:0}
+  12%{opacity:.5}
+  100%{transform:translate3d(var(--dx,20px),-115vh,0) rotate(14deg);opacity:0}
+}
+
+/* flowers */
+.garden{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.bouquet{position:absolute;width:clamp(150px,26vw,300px);aspect-ratio:1}
+.bouquet.bl{left:-22px;bottom:-22px}
+.bouquet.br{right:-22px;bottom:-22px;transform:scaleX(-1)}
+.bouquet.tl{left:-30px;top:-30px;transform:scale(-1,-1);width:clamp(110px,18vw,210px)}
+.bouquet .fl{position:absolute}
+.bouquet .fl svg,.frame-flower svg{display:block;width:100%;height:auto;transform-origin:50% 60%;animation:sway 5s ease-in-out infinite;animation-delay:var(--d,0s)}
+@keyframes sway{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+.frame-flower{position:absolute;pointer-events:none;z-index:2}
+.result-cat{position:relative}
+
+/* screens */
+.stage{position:fixed;inset:0;z-index:1}
+.screen{position:absolute;inset:0;overflow-y:auto;padding:88px 24px 40px;opacity:0;visibility:hidden;transform:translateY(18px);transition:opacity 500ms var(--ease-screen),transform 500ms var(--ease-screen),visibility 0s linear 500ms}
+.screen.is-active{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+.wrap{max-width:1040px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;justify-content:center}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 32px;border:0;border-radius:var(--radius);background:var(--accent);color:var(--accent-ink);font-weight:600;font-size:var(--fs-b);text-decoration:none;transition:transform 160ms var(--ease-out),background-color 160ms var(--ease-out)}
+.btn:hover{background:var(--accent-hover)}
+.btn:active{transform:scale(0.97)}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.btn.ghost:hover{background:var(--ink);color:var(--surface)}
+.btn svg{width:22px;height:22px;flex:none}
+
+/* intro */
+#intro .wrap{align-items:center;text-align:center}
+.big-heart{width:clamp(110px,22vw,160px);height:auto;margin-bottom:24px;animation:beat 1.8s var(--ease-out) infinite;transform-origin:50% 60%}
+@keyframes beat{0%,100%{transform:scale(1)}14%{transform:scale(1.14)}28%{transform:scale(1)}42%{transform:scale(1.09)}56%{transform:scale(1)}}
+#intro h1{font-size:var(--fs-xl);line-height:1;letter-spacing:-0.03em}
+#intro p{font-size:var(--fs-m);color:var(--muted);margin:20px 0 36px;max-width:28ch}
+
+/* mood */
+#mood h1{font-size:var(--fs-xl);line-height:1;letter-spacing:-0.03em;max-width:12ch}
+#mood .sub{font-size:var(--fs-m);color:var(--muted);margin:20px 0 36px;max-width:32ch}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+@media (min-width:720px){.grid{grid-template-columns:repeat(4,1fr);gap:20px}}
+.card{position:relative;display:flex;flex-direction:column;align-items:center;gap:12px;padding:10px 10px 18px;border:0;border-radius:var(--radius);background:var(--surface);transition:transform 220ms var(--ease-out),opacity 300ms var(--ease-out),background-color 220ms var(--ease-out)}
+.card img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:calc(var(--radius) - 10px);display:block}
+.card span{font-weight:600;line-height:1.2;text-align:center;text-wrap:balance;padding:0 6px}
+.card:hover{transform:translateY(-6px) rotate(-1.2deg);background:var(--card-hover)}
+.card:active{transform:scale(0.97)}
+.grid.has-pick .card{opacity:.25;pointer-events:none}
+.grid.has-pick .card.picked{opacity:1;transform:scale(1.08)}
+
+/* result */
+#result .wrap{display:grid;gap:28px;align-content:center}
+@media (min-width:800px){#result .wrap{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:center;gap:56px}}
+.result-cat{background:var(--surface);border-radius:var(--radius);padding:12px;display:flex;justify-content:center}
+.result-cat img{width:min(100%,440px);aspect-ratio:1;object-fit:cover;border-radius:calc(var(--radius) - 12px);display:block;animation:bob 3.6s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-8px) rotate(1.5deg)}}
+.today{font-size:var(--fs-m);color:var(--muted)}
+.today strong{color:var(--ink)}
+#result h2{font-size:var(--fs-l);line-height:1.05;letter-spacing:-0.02em;margin:10px 0 18px}
+#result .msg{max-width:46ch}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.week{margin-top:36px}
+.week h3{font-size:var(--fs-s);font-weight:600;color:var(--muted);margin:0 0 10px}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;max-width:460px}
+.day{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:var(--fs-s);color:var(--muted)}
+.day .slot{width:100%;aspect-ratio:1;border-radius:50%;background:var(--surface);display:grid;place-items:center;overflow:hidden}
+.day .slot img{width:100%;height:100%;object-fit:cover;display:block}
+.day .slot.empty{background:transparent;box-shadow:inset 0 0 0 2px rgba(122,79,97,.28)}
+.day.today-d{color:var(--ink);font-weight:600}
+
+/* music */
+.music{position:fixed;top:16px;right:16px;z-index:20;display:flex;align-items:center;gap:8px;background:var(--surface);border-radius:var(--radius);padding:6px 6px 6px 18px}
+.music .name{font-size:var(--fs-s);font-weight:600;max-width:20ch;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.music button{width:44px;height:44px;border:0;border-radius:50%;background:var(--bg);display:grid;place-items:center;transition:transform 160ms var(--ease-out),background-color 160ms var(--ease-out)}
+.music button:hover{background:var(--accent);color:var(--accent-ink)}
+.music button:active{transform:scale(0.92)}
+.music svg{width:22px;height:22px}
+@media (max-width:480px){.music .name{display:none}.music{padding:6px}}
+
+noscript{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:var(--bg);padding:24px;text-align:center}
+
+@media (prefers-reduced-motion:reduce){
+  .screen{transition:opacity 200ms linear,visibility 0s linear 200ms;transform:none}
+  .big-heart,.result-cat img,.bouquet .fl svg,.frame-flower svg{animation:none}
+  .card:hover{transform:none}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#mood">Pular para as escolhas</a>
+<div class="garden" id="garden" aria-hidden="true"></div>
+<div class="hearts" id="hearts" aria-hidden="true"></div>
+
+<div class="music" id="music">
+  <span class="name" id="trackName">Música</span>
+  <button type="button" id="btnPlay" aria-label="Tocar música" aria-pressed="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+  </button>
+  <button type="button" id="btnNext" aria-label="Próxima música">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+  </button>
+</div>
+
+<main class="stage">
+  <section class="screen is-active" id="intro" aria-labelledby="introTitle">
+    <div class="wrap">
+      <svg class="big-heart" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 28C5 20 3 13 7 8.500 10 5 14.500 5.500 16 9.500 17.500 5.500 22 5 25 8.500 29 13 27 20 16 28Z" fill="#d6456b"/></svg>
+      <h1 id="introTitle">Bom dia, minha princesa</h1>
+      <p>Tem um bilhete esperando por você.</p>
+      <button type="button" class="btn" id="btnOpen">Abrir meu bilhete</button>
+    </div>
+  </section>
+
+  <section class="screen" id="mood" aria-labelledby="moodTitle">
+    <div class="wrap">
+      <h1 id="moodTitle">Como está meu amorzinho hoje?</h1>
+      <p class="sub">Escolha o gatinho que parece com você agora.</p>
+      <div class="grid" id="grid"></div>
+    </div>
+  </section>
+
+  <section class="screen" id="result" aria-labelledby="resultTitle">
+    <div class="wrap">
+      <div class="result-cat" id="resultCat"></div>
+      <div>
+        <p class="today" id="todayLine"></p>
+        <h2 id="resultTitle"></h2>
+        <p class="msg" id="resultMsg"></p>
+        <div class="actions">
+          <a class="btn" id="btnWhats" href="#" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21C4 15.500 2.500 10.500 5.500 7.200 7.700 4.800 11 5 12 7.700 13 5 16.300 4.800 18.500 7.200 21.500 10.500 20 15.500 12 21Z"/></svg>
+            Contar pro meu amor
+          </a>
+          <button type="button" class="btn ghost" id="btnAgain">Escolher de novo</button>
+        </div>
+        <div class="week">
+          <h3>Meus últimos dias</h3>
+          <div class="days" id="days"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<noscript>Este bilhete precisa do JavaScript ligado para abrir. Ative e recarregue a página, amor.</noscript>
+
+<script>
+/* ---------- Config ---------- */
+// Optional: partner's WhatsApp number with country code, digits only (e.g. "5531999999999").
+// Left empty, WhatsApp opens its own contact picker.
+const PARTNER_WHATSAPP = "5534996686815";
+
+/* ---------- Daily clock ---------- */
+// The site's "day" rolls over at 23:59, so from then on it already shows tomorrow's content.
+const effNow = () => new Date(Date.now() + 60000);
+const dayNum = (() => { const n = effNow(); return Math.floor(Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) / 864e5); })();
+
+/* ---------- Moods ---------- */
+const MOODS = [
+  { id:"felizinha", label:"Felizinha", lower:"felizinha", photo:"Fotos/Felizinha.png", pos:"50% 60%",
+    alt:"Gatinho branco todo animado e de boca aberta",
+    msgs:[
+      ["Que bom ver você sorrindo!","Seu sorriso de hoje ilumina até o meu dia aqui. Aproveita esse coração cheio, princesa: você merece cada pedacinho dessa alegria."],
+      ["Hoje o mundo ficou mais bonito","Quando você está feliz, tudo ao redor ganha cor. Continua assim, brilhando do seu jeitinho, que eu fico olhando e me apaixonando de novo."],
+      ["Meu coração dançou aqui","Saber que você está bem é o melhor jeito de começar o meu dia. Guarda esse sorriso, princesa, que ele é o meu favorito."],
+      ["Dia bom combina com você","Que a alegria de agora te acompanhe até a noite. Qualquer coisa boa que acontecer, me conta, que eu quero comemorar junto."],
+      ["Você é o meu motivo de sorrir","Ver você felizinha é o meu presente de todo dia. Aproveita cada minuto, ri bastante e lembra que eu te amo muito."],
+      ["Tá radiante, hein, princesa!","Até o sol ficou com ciúme desse seu brilho. Vai lá, aproveita o dia, que ele já começou lindo porque você está nele."],
+      ["Que dia gostoso de ser você","Leve, feliz e linda. Espalha esse bom humor por aí e deixa um pouquinho dele guardado pra mim."],
+      ["Felicidade tem o seu nome","Não existe nada que eu goste mais do que ver você assim. Hoje é dia de sorrir sem motivo, e com o motivo mais lindo: você."]
+    ] },
+  { id:"carente", label:"Precisando do meu amorzinho", lower:"precisando do meu amorzinho", photo:"Fotos/Precisando do meu amorzinho.png", pos:"50% 40%",
+    alt:"Gatinho molhado, com os olhinhos cheios de lágrima",
+    msgs:[
+      ["Já estou chegando aí, princesa","Vem cá, que eu te dou o abraço mais apertado do mundo. Pode chorar, reclamar ou ficar quietinha: eu fico com você. É só me chamar que eu vou correndo."],
+      ["Você nunca está sozinha","Mesmo de longe, eu estou do seu lado. Fecha os olhos, respira e imagina meu abraço, porque ele já está a caminho."],
+      ["Colinho liberado o dia todo","Hoje o meu colo é todo seu, sem hora pra acabar. Me chama, me liga, me manda uma mensagem, que eu largo tudo por você."],
+      ["Eu também estou com saudade","Sinto o seu pedido de carinho daqui. Daqui a pouco a gente se vê, e eu prometo compensar com muito beijo e cafuné."],
+      ["Tudo bem precisar de carinho","Isso só mostra o quanto o seu coração é bonito. Eu estou aqui pra cuidar dele, hoje e sempre."],
+      ["Vou te encher de amor hoje","Prepara, porque vem abraço, vem beijo e vem muito amor. Você merece ser cuidada como a princesa que é."],
+      ["Chama que eu venho","Se o dia pesar, é só falar: um áudio, uma ligação, qualquer coisinha. Eu quero ser o seu lugar seguro."],
+      ["Você é a minha prioridade","Nada é mais importante do que você se sentir amada. Então fica sabendo: você é muito, muito amada, hoje e todos os dias."]
+    ] },
+  { id:"dismicosta", label:"Dismicosta", lower:"dismicosta", photo:"Fotos/Dismicosta.png", pos:"50% 50%",
+    alt:"Gatinho em pé, segurando uma faca, com cara de poucos amigos",
+    msgs:[
+      ["Cuidado, princesa brava à solta!","Quem mexeu com a minha princesa vai ter que se explicar. Respira, larga a faca (de brincadeirinha) e me conta quem foi, que eu resolvo."],
+      ["Esse mau humor também é lindo","Até brava você é charmosa. Desabafa comigo, que eu escuto tudo e ainda concordo com você."],
+      ["Pode reclamar à vontade","Hoje a reclamação tem plateia garantida: eu. Conta tudo, sem filtro, que eu estou do seu lado, sempre."],
+      ["Respira, que eu estou aqui","Nem todo dia é de ser fofinha, e está tudo bem. Joga o estresse pra longe e depois vem receber o seu mimo."],
+      ["Quem foi que te irritou?","Me passa o nome. Brincadeira... mais ou menos. Conta o que aconteceu e deixa que eu cuido do seu coração."],
+      ["Gatinha com as garras de fora","Faz parte, princesa. Mas lembra que comigo você pode baixar a guarda: aqui só tem carinho e paciência."],
+      ["Hoje o dia merece um chocolate","E um abraço também. Depois que a raiva passar, o meu colo está te esperando com os dois."],
+      ["Brava, mas sempre minha princesa","Seu jeitinho de ficar zangada é até fofo. Vai passar, e eu fico aqui até passar, com todo o amor do mundo."]
+    ] },
+  { id:"cansadinha", label:"Cansadinha", lower:"cansadinha", photo:"Fotos/Cansadinha.png", pos:"50% 35%",
+    alt:"Gatinho enrolado num cobertor, com cara de sono",
+    msgs:[
+      ["Hoje pode ir devagar","Descansar não é preguiça, é cuidar de você. Toma uma água, faz uma pausa e lembra que eu estou torcendo por você o dia inteiro."],
+      ["Merece um dia de cobertor","Se der, faz uma pausa, se enrola num cobertor e respira. O resto do mundo espera um pouquinho."],
+      ["Você já fez muito por hoje","Não precisa dar conta de tudo de uma vez. Um passo de cada vez, e eu fico aqui te dando força."],
+      ["Recarrega as energias, amor","Uma soneca, um chazinho, um tempo só seu. Cuidar de você é a tarefa mais importante de hoje."],
+      ["Eu cuido de você de longe","Pensa em mim te trazendo um café quentinho e um beijo na testa. Hoje o mimo é por minha conta."],
+      ["Descansa, que eu te admiro","Você luta tanto e quase nunca reconhece. Eu reconheço: você é incrível, e merece uma pausa."],
+      ["Hoje o ritmo é lento","Sem pressa, sem cobrança. O que não der pra fazer hoje fica pra amanhã, e você continua sendo maravilhosa."],
+      ["Quando o sono bater, vai dormir","Seu corpo está pedindo carinho. Atende o pedido, princesa, e depois me conta como foi o seu soninho."]
+    ] }
+];
+// One message per mood per day; it changes every day and cycles through all eight.
+function msgFor(m){
+  const [title, text] = m.msgs[(dayNum + MOODS.indexOf(m) * 3) % m.msgs.length];
+  return { title, text };
+}
+
+/* ---------- Cat photo ---------- */
+function catImg(m, eager){
+  return `<img src="${encodeURI(m.photo)}" alt="${m.alt}" style="object-position:${m.pos}" width="400" height="400" decoding="async"${eager ? "" : ' loading="lazy"'}>`;
+}
+
+/* ---------- Storage ---------- */
+const KEY = "luiza-moods-v1";
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e){ return {}; } };
+const save = (d) => { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch(e){} };
+const dateKey = (d = effNow()) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const byId = (id) => MOODS.find(m => m.id === id);
+
+/* ---------- Screens ---------- */
+const $ = (s) => document.querySelector(s);
+const screens = [...document.querySelectorAll(".screen")];
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function show(id){
+  screens.forEach(sc => {
+    const on = sc.id === id;
+    sc.classList.toggle("is-active", on);
+    sc.toggleAttribute("inert", !on);
+    if (on) sc.scrollTop = 0;
+  });
+  const h = document.querySelector(`#${id} h1, #${id} h2`);
+  if (h) { h.setAttribute("tabindex","-1"); h.focus({preventScroll:true}); }
+}
+screens.forEach(sc => { if (!sc.classList.contains("is-active")) sc.setAttribute("inert",""); });
+
+function greeting(){
+  const h = new Date().getHours();
+  return h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite";
+}
+
+/* ---------- Mood grid ---------- */
+const grid = $("#grid");
+MOODS.forEach(m => {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "card";
+  b.dataset.id = m.id;
+  b.setAttribute("aria-label", `Estou ${m.lower}`);
+  b.innerHTML = `${catImg(m, true)}<span>${m.label}</span>`;
+  b.addEventListener("click", (e) => pick(m, b, e));
+  grid.appendChild(b);
+});
+
+function pick(m, btn, ev){
+  const data = load();
+  data[dateKey()] = m.id;
+  save(data);
+  grid.classList.add("has-pick");
+  btn.classList.add("picked");
+  const r = btn.getBoundingClientRect();
+  burst(r.left + r.width/2, r.top + r.height/2, 18);
+  setTimeout(() => {
+    renderResult(m);
+    show("result");
+    grid.classList.remove("has-pick");
+    btn.classList.remove("picked");
+  }, reduceMotion ? 100 : 900);
+}
+
+/* ---------- Result ---------- */
+function renderResult(m){
+  $("#resultCat").innerHTML = catImg(m, true);
+  decorateResult();
+  $("#todayLine").innerHTML = `Hoje você está <strong>${m.lower}</strong>.`;
+  const day = msgFor(m);
+  $("#resultTitle").textContent = day.title;
+  $("#resultMsg").textContent = day.text;
+  const msg = `${greeting()}, meu amor! Hoje eu estou ${m.lower}.`;
+  const base = PARTNER_WHATSAPP ? `https://wa.me/${PARTNER_WHATSAPP}` : "https://wa.me/";
+  $("#btnWhats").href = `${base}?text=${encodeURIComponent(msg)}`;
+  renderWeek();
+}
+
+function renderWeek(){
+  const data = load();
+  const names = ["dom","seg","ter","qua","qui","sex","sáb"];
+  const box = $("#days");
+  box.innerHTML = "";
+  for (let i = 6; i >= 0; i--){
+    const d = effNow(); d.setDate(d.getDate() - i);
+    const m = byId(data[dateKey(d)]);
+    const el = document.createElement("div");
+    el.className = "day" + (i === 0 ? " today-d" : "");
+    el.innerHTML = `<div class="slot ${m ? "" : "empty"}">${m ? catImg(m) : ""}</div><span>${names[d.getDay()]}</span>`;
+    if (m) el.title = m.label;
+    box.appendChild(el);
+  }
+}
+
+$("#btnAgain").addEventListener("click", () => show("mood"));
+
+$("#btnOpen").addEventListener("click", () => {
+  const today = byId(load()[dateKey()]);
+  if (today) { renderResult(today); show("result"); }
+  else show("mood");
+});
+
+/* ---------- Flowers ---------- */
+const PETALS = ["#f08aa5","#f4a9bd","#ffffff","#e8587c","#ffd1dc"];
+function flowerSVG(petal, centre = "#f6c453"){
+  let p = "";
+  for (let i = 0; i < 5; i++) p += `<ellipse cx="50" cy="27" rx="15" ry="25" transform="rotate(${i*72} 50 50)"/>`;
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><g fill="${petal}" stroke="#3b1d2a" stroke-opacity=".2" stroke-width="1.500">${p}</g><circle cx="50" cy="50" r="12" fill="${centre}" stroke="#3b1d2a" stroke-opacity=".25" stroke-width="1.500"/></svg>`;
+}
+function leafSVG(){
+  return `<svg viewBox="0 0 60 100" aria-hidden="true"><path d="M30 98 C2 70 4 25 30 2 C56 25 58 70 30 98Z" fill="#8bb894"/><path d="M30 94 V14" stroke="#6f9d7a" stroke-width="2.500" fill="none" stroke-linecap="round"/></svg>`;
+}
+const BOUQUET = [
+  // [type, left%, top%, width%, rotation, colour index]
+  ["leaf",  4, 52, 17, -55], ["leaf", 62, 58, 17, 50], ["leaf", 34, 66, 17, 8], ["leaf", 10, 20, 15, -100],
+  ["fl",    2, 30, 34, 10, 0], ["fl", 30,  4, 38, -8, 2], ["fl", 56, 34, 32, 14, 3],
+  ["fl",   18, 54, 28, 20, 1], ["fl", 64,  6, 22, -14, 4], ["fl", 40, 40, 24, 6, 1]
+];
+(function buildGarden(){
+  const g = $("#garden");
+  ["bl","br","tl"].forEach((pos, bi) => {
+    const b = document.createElement("div");
+    b.className = "bouquet " + pos;
+    b.innerHTML = BOUQUET.map((it, i) => {
+      const [type, x, y, w, rot, c] = it;
+      const inner = type === "leaf" ? leafSVG() : flowerSVG(PETALS[(c + bi) % PETALS.length]);
+      return `<div class="fl" style="left:${x}%;top:${y}%;width:${w}%;transform:rotate(${rot}deg);--d:${(-(i * 0.7 + bi)).toFixed(1)}s">${inner}</div>`;
+    }).join("");
+    g.appendChild(b);
+  });
+})();
+
+function decorateResult(){
+  const box = $("#resultCat");
+  box.querySelectorAll(".frame-flower").forEach(n => n.remove());
+  [[-22,-22,64,0],[null,-26,52,2],[-14,null,48,1]].forEach(([l,t,w,c], i) => {
+    const el = document.createElement("div");
+    el.className = "frame-flower";
+    el.style.cssText = `${l !== null ? `left:${l}px;` : "right:-18px;"}${t !== null ? `top:${t}px;` : "bottom:-20px;"}width:${w}px;--d:${-i}s`;
+    el.innerHTML = flowerSVG(PETALS[c]);
+    box.appendChild(el);
+  });
+}
+
+/* ---------- Hearts ---------- */
+const layer = $("#hearts");
+const HEART = (c) => `<svg viewBox="0 0 32 32" width="100%" height="100%"><path d="M16 28C5 20 3 13 7 8.500 10 5 14.500 5.500 16 9.500 17.500 5.500 22 5 25 8.500 29 13 27 20 16 28Z" fill="${c}"/></svg>`;
+const TONES = ["#e8587c","#f08aa5","#f4a9bd","#d6456b"];
+
+function floatHeart(delay = 0){
+  if (layer.childElementCount > 16) return;
+  const el = document.createElement("div");
+  const size = 14 + Math.random() * 24;
+  el.className = "h";
+  el.style.cssText = `left:${Math.random()*100}%;width:${size}px;height:${size}px;--dx:${(Math.random()*80-40).toFixed(0)}px;animation-duration:${9 + Math.random()*7}s;animation-delay:${delay}s`;
+  el.innerHTML = Math.random() < 0.45 ? flowerSVG(PETALS[Math.floor(Math.random()*PETALS.length)]) : HEART(TONES[Math.floor(Math.random()*TONES.length)]);
+  el.addEventListener("animationend", () => el.remove());
+  layer.appendChild(el);
+}
+if (!reduceMotion){
+  for (let i = 0; i < 7; i++) floatHeart(-Math.random() * 9);
+  setInterval(() => { if (!document.hidden) floatHeart(); }, 1300);
+}
+
+function burst(x, y, n){
+  if (reduceMotion) return;
+  for (let i = 0; i < n; i++){
+    const el = document.createElement("div");
+    const size = 14 + Math.random() * 16;
+    el.style.cssText = `position:fixed;left:${x - size/2}px;top:${y - size/2}px;width:${size}px;height:${size}px;pointer-events:none;z-index:40`;
+    el.innerHTML = i % 3 === 0 ? flowerSVG(PETALS[i % PETALS.length]) : HEART(TONES[i % TONES.length]);
+    document.body.appendChild(el);
+    const a = Math.random() * Math.PI * 2, dist = 90 + Math.random() * 150;
+    el.animate([
+      { transform: "translate(0,0) scale(.5)", opacity: 1 },
+      { transform: `translate(${Math.cos(a)*dist}px,${Math.sin(a)*dist - 60}px) scale(1.1)`, opacity: 0 }
+    ], { duration: 1000 + Math.random()*400, easing: "cubic-bezier(0.23,1,0.32,1)", fill: "forwards" })
+      .onfinish = () => el.remove();
+  }
+}
+
+/* ---------- Music ---------- */
+// Three tracks are composed from a seed derived from today's date, so the songs change every day.
+// Optional: real files can be added to this list as { name, src:"musicas/file.mp3" }.
+function rng(seed){
+  return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+}
+const SCALES = { major:[0,2,4,5,7,9,11], minor:[0,2,3,5,7,8,10] };
+const PROGS = {
+  major:[[0,4,5,3],[0,5,3,4],[0,2,3,4],[5,3,0,4],[0,3,0,4],[0,2,5,4]],
+  minor:[[0,5,2,6],[0,3,6,2],[0,6,5,6],[0,5,3,6],[5,3,0,6]]
+};
+const NAME_A = ["Manhã","Sorriso","Colo","Nuvem","Chuva de beijos","Bolinho","Café","Estrela","Cafuné","Brisa","Dança","Abraço"];
+const NAME_B = ["de princesa","de mel","de algodão-doce","do meu amor","de domingo","de morango","de pijama","da Luiza"];
+
+function composeTrack(seed){
+  const r = rng(seed);
+  const pick = (arr) => arr[Math.floor(r() * arr.length)];
+  const mode = r() < 0.65 ? "major" : "minor";
+  const scale = SCALES[mode];
+  const root = 60 + pick([-5,-3,-2,0,2,3,5]);
+  const note = (k) => root + scale[k % 7] + 12 * Math.floor(k / 7);
+  const prog = pick(PROGS[mode]);
+  const beats = r() < 0.35 ? 3 : 4;
+  const perBar = beats * 2;
+  const pattern = Array.from({length: perBar}, (_, i) => (i > 0 && r() < 0.18) ? null : Math.floor(r() * 4));
+  pattern[0] = 0;
+  return {
+    name: `${pick(NAME_A)} ${pick(NAME_B)}`,
+    src: null,
+    bpm: 56 + Math.floor(r() * 40),
+    beats, pattern,
+    wave: pick(["triangle","triangle","sine"]),
+    chords: prog.map(d => ({ b: note(d) - 24, n: [note(d), note(d + 2), note(d + 4), note(d + 7)] }))
+  };
+}
+const today = effNow();
+const daySeed = today.getFullYear() * 10000 + (today.getMonth() + 1) * 100 + today.getDate();
+const TRACKS = [1, 2, 3].map(i => composeTrack(daySeed * 7 + i * 101));
+
+const Music = (() => {
+  let ctx, out, timer, idx = 0, playing = false, step = 0, bar = 0, nextTime = 0, el = null;
+  const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
+  const btn = $("#btnPlay"), nameEl = $("#trackName");
+
+  function init(){
+    if (ctx) return;
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    out = ctx.createGain(); out.gain.value = 0;
+    const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 3200;
+    const delay = ctx.createDelay(1); delay.delayTime.value = 0.34;
+    const fb = ctx.createGain(); fb.gain.value = 0.38;
+    const wet = ctx.createGain(); wet.gain.value = 0.35;
+    out.connect(lp); lp.connect(ctx.destination);
+    lp.connect(delay); delay.connect(fb); fb.connect(delay); delay.connect(wet); wet.connect(ctx.destination);
+  }
+
+  function tone(freq, t, dur, peak, type, attack = 0.01){
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(peak, t + attack);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(out);
+    o.start(t); o.stop(t + dur + 0.05);
+  }
+
+  function schedule(tr){
+    const stepDur = 60 / tr.bpm / 2;
+    const perBar = tr.beats * 2;
+    while (nextTime < ctx.currentTime + 0.3){
+      const ch = tr.chords[bar % tr.chords.length];
+      const s = step % perBar;
+      if (s === 0){
+        const barDur = stepDur * perBar;
+        tone(mtof(ch.b), nextTime, barDur * 1.1, 0.16, "sine", 0.05);
+        ch.n.slice(0,3).forEach(n => tone(mtof(n - 12), nextTime, barDur * 1.1, 0.04, "sine", 0.4));
+      }
+      const pi = tr.pattern[s % tr.pattern.length];
+      if (pi !== null){
+        const note = ch.n[pi];
+        tone(mtof(note), nextTime, 1.8, 0.11, tr.wave);
+        tone(mtof(note + 12), nextTime, 0.9, 0.025, "sine");
+      }
+      step++; if (step % perBar === 0) bar++;
+      nextTime += stepDur;
+    }
+  }
+
+  function startTrack(){
+    const tr = TRACKS[idx];
+    nameEl.textContent = tr.name;
+    stopSources();
+    if (tr.src){
+      el = new Audio(tr.src); el.loop = true; el.volume = 0.6;
+      el.play().catch(() => {});
+    } else {
+      init();
+      ctx.resume();
+      step = 0; bar = 0; nextTime = ctx.currentTime + 0.1;
+      out.gain.cancelScheduledValues(ctx.currentTime);
+      out.gain.setValueAtTime(out.gain.value, ctx.currentTime);
+      out.gain.linearRampToValueAtTime(0.9, ctx.currentTime + 1.2);
+      timer = setInterval(() => schedule(tr), 100);
+    }
+  }
+
+  function stopSources(){
+    if (timer){ clearInterval(timer); timer = null; }
+    if (el){ el.pause(); el = null; }
+    if (ctx && out){
+      out.gain.cancelScheduledValues(ctx.currentTime);
+      out.gain.setValueAtTime(out.gain.value, ctx.currentTime);
+      out.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.4);
+    }
+  }
+
+  function setUI(){
+    btn.setAttribute("aria-pressed", playing ? "true" : "false");
+    btn.setAttribute("aria-label", playing ? "Pausar música" : "Tocar música");
+    btn.style.background = playing ? "var(--accent)" : "";
+    btn.style.color = playing ? "var(--accent-ink)" : "";
+  }
+
+  function play(){ playing = true; try { localStorage.setItem("luiza-music","on"); } catch(e){} startTrack(); setUI(); }
+  function pause(){ playing = false; try { localStorage.setItem("luiza-music","off"); } catch(e){} stopSources(); setUI(); }
+
+  btn.addEventListener("click", () => playing ? pause() : play());
+  $("#btnNext").addEventListener("click", () => {
+    idx = (idx + 1) % TRACKS.length;
+    nameEl.textContent = TRACKS[idx].name;
+    if (playing) startTrack();
+  });
+  nameEl.textContent = TRACKS[0].name;
+
+  // Browsers block sound until the first touch/click/key, so the music is started on load
+  // and unlocked by the very first interaction anywhere on the page.
+  function unlock(){
+    if (!playing) return;
+    if (ctx && ctx.state !== "running") ctx.resume();
+    if (el && el.paused) el.play().catch(() => {});
+  }
+  ["pointerdown","keydown","touchstart"].forEach(ev => document.addEventListener(ev, unlock, { passive:true }));
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) unlock(); });
+
+  return {
+    autoStart(){
+      let pref = null; try { pref = localStorage.getItem("luiza-music"); } catch(e){}
+      if (pref !== "off") play();
+    }
+  };
+})();
+
+Music.autoStart();
+
+/* ---------- Daily reset at 23:59 ---------- */
+const LOADED_DAY = dateKey();
+function resetIfNewDay(){ if (dateKey() !== LOADED_DAY) location.reload(); }
+(function scheduleReset(){
+  const n = effNow();
+  const ms = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1) - n;
+  setTimeout(resetIfNewDay, ms + 500);
+})();
+setInterval(resetIfNewDay, 30000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) resetIfNewDay(); });
+</script>
+</body>
+</html>
