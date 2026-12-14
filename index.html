@@ -635,23 +635,24 @@ function burst(x, y, n){
 // Songs are played from their official YouTube videos through the embedded player (nothing is downloaded or hosted here).
 // Three songs are picked per day, so they change every day; a track composed from today's date is the fallback.
 const SONGS = [
-  { name:"(I Just) Died in Your Arms · Cutting Crew", yt:"6dOwHzCHfgA" },
-  { name:"Perfect · Ed Sheeran", yt:"2Vv-BfVoq4g" },
-  { name:"Thinking Out Loud · Ed Sheeran", yt:"lp-EO5I60KA" },
-  { name:"Photograph · Ed Sheeran", yt:"nSDgHBxUbVQ" },
+  { name:"(I Just) Died in Your Arms · Cutting Crew", yt:"6dOwHzCHfgA", file:"músicas/The_Cutting_Crew_-_I_Just_Died_In_Your_Arms_Tonight_(mp3.pm).aac" },
+  { name:"Perfect · Ed Sheeran", yt:"2Vv-BfVoq4g", file:"músicas/Ed Sheeran - Perfect-1-1.mp3" },
+  { name:"Thinking Out Loud · Ed Sheeran", yt:"lp-EO5I60KA", file:"músicas/Edsheeran_-_thinking_out_loud_(mp3.pm).mp3" },
+  { name:"Photograph · Ed Sheeran", yt:"nSDgHBxUbVQ", file:"músicas/edsheeran._-_photograph_(mp3.pm).mp3" },
   { name:"Tenerife Sea · Ed Sheeran", yt:"2tHes1FQfwU" },
-  { name:"Sosseguei · Jorge & Mateus", yt:"vZcjAmfkemk" },
-  { name:"Amo Noite e Dia · Jorge & Mateus", yt:"nSSceWPREBA" },
+  { name:"Sosseguei · Jorge & Mateus", yt:"vZcjAmfkemk", file:"músicas/Jorge_Mateus_-_Sosseguei_Ao_Vivo_Ao_Vivo_(mp3.pm).mp3" },
+  { name:"Amo Noite e Dia · Jorge & Mateus", yt:"nSSceWPREBA", file:"músicas/Jorge_Mateus_-_Amo_Noite_E_Dia_Filipe_Guerra_Remix_Filipe_Guerra_Remix_(mp3.pm).mp3" },
   { name:"Os Anjos Cantam · Jorge & Mateus", yt:"ICS6uKC93w0" },
   { name:"Propaganda · Jorge & Mateus", yt:"mQr7XemLs8s" },
   { name:"Até Você Voltar · Henrique & Juliano", yt:"S6JpneypYvc" },
-  { name:"Flor e o Beija-Flor · Henrique & Juliano", yt:"LmRrLl8aLfE" },
+  { name:"Flor e o Beija-Flor · Henrique & Juliano", yt:"LmRrLl8aLfE", file:"músicas/Henrique_Juliano_feat._Mar_lia_Mendon_a_-_Flor_e_o_Beija-Flor_Ao_Vivo_Ao_Vivo_(mp3.pm).mp3" },
   { name:"Cuida Bem Dela · Henrique & Juliano", yt:"UxB-zF4wGUU" },
   { name:"Até a Próxima Vida · Henrique & Juliano", yt:"pQuiUCRtvus" },
   { name:"Just the Way You Are · Bruno Mars", yt:"LjhCEhWiKXk" },
-  { name:"All of Me · John Legend", yt:"450p7goxZqg" },
-  { name:"A Thousand Years · Christina Perri", yt:"rtOvBOTyX00" },
-  { name:"Can't Help Falling in Love · Elvis Presley", yt:"vGJTaP6anOU" }
+  { name:"All of Me · John Legend", yt:"450p7goxZqg", file:"músicas/John Legend - All of me (lyrics).mp3" },
+  { name:"A Thousand Years · Christina Perri", yt:"rtOvBOTyX00", file:"músicas/Christina Perri A Thousand Years Lyrics.mp3" },
+  { name:"Can't Help Falling in Love · Elvis Presley", yt:"vGJTaP6anOU", file:"músicas/Elvis Presley - Cant Help Falling In Love (FAWAZ).mp3" },
+  { name:"Paredes · Jorge & Mateus", file:"músicas/Jorge_e_Mateus_-_Como_Sempre_Feito_Nunca_-_2016_-_07_-_Paredes_(mp3.pm).mp3" }
 ];
 function rng(seed){
   return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
@@ -698,10 +699,12 @@ const Music = (() => {
   let ctx, out, timer, idx = 0, playing = false, step = 0, bar = 0, nextTime = 0, el = null;
   let bridging = false;
   let yt = null, ytReady = false, ytBroken = !/^https?:$/.test(location.protocol), ytLoaded = "", ytErrors = 0;
-  const synthIdx = TRACKS.findIndex(t => !t.yt);
+  const synthIdx = TRACKS.findIndex(t => !t.yt && !t.file);
   const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
   const btn = $("#btnPlay"), nameEl = $("#trackName");
-  const isYT = () => !!TRACKS[idx].yt;
+  const badFiles = new Set();
+  const useFile = (t) => !!t.file && !badFiles.has(t.file);
+  const isYT = () => !!TRACKS[idx].yt && !useFile(TRACKS[idx]);
 
   /* --- YouTube embed --- */
   function loadYT(){
@@ -779,11 +782,26 @@ const Music = (() => {
 
   /* --- playback control --- */
   function startTrack(){
-    const tr = TRACKS[idx];
-    if (tr.yt && ytBroken) idx = synthIdx;
+    // Skip tracks that have no playable source (missing file and no YouTube id, or YouTube unavailable).
+    for (let guard = 0; guard < TRACKS.length; guard++){
+      const t = TRACKS[idx];
+      if (useFile(t) || (t.yt && !ytBroken) || !t.name || idx === synthIdx) break;
+      idx = (idx + 1) % TRACKS.length;
+    }
+    if (!useFile(TRACKS[idx]) && !(TRACKS[idx].yt && !ytBroken)) idx = synthIdx;
     const cur = TRACKS[idx];
     nameEl.textContent = cur.name;
     stopSources();
+    if (useFile(cur)){
+      // Local file: starts instantly. If it is missing (e.g. on the published site) fall back to YouTube.
+      const a = new Audio(encodeURI(cur.file));
+      a.preload = "auto";
+      a.onended = () => { if (playing) nextTrack(); };
+      a.onerror = () => { badFiles.add(cur.file); if (playing && TRACKS[idx] === cur) startTrack(); };
+      el = a;
+      a.play().catch(() => {});
+      return;
+    }
     if (cur.yt){
       loadYT();
       if (ytReady){ yt.loadVideoById(cur.yt); ytLoaded = cur.yt; }
@@ -824,7 +842,7 @@ const Music = (() => {
   function stopSources(){
     bridging = false;
     if (timer){ clearInterval(timer); timer = null; }
-    if (el){ el.pause(); el = null; }
+    if (el){ el.onended = null; el.onerror = null; el.pause(); el = null; }
     if (yt && ytReady) { try { yt.pauseVideo(); } catch(e){} }
     if (ctx && out){
       out.gain.cancelScheduledValues(ctx.currentTime);
@@ -835,7 +853,7 @@ const Music = (() => {
 
   function nextTrack(){
     idx = (idx + 1) % TRACKS.length;
-    if (ytBroken && TRACKS[idx].yt) idx = synthIdx;
+    if (ytBroken && !useFile(TRACKS[idx]) && TRACKS[idx].yt) idx = synthIdx;
     nameEl.textContent = TRACKS[idx].name;
     if (playing) startTrack();
   }
