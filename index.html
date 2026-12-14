@@ -206,6 +206,7 @@ noscript{position:fixed;inset:0;z-index:50;display:grid;place-items:center;backg
 // Optional: partner's WhatsApp number with country code, digits only (e.g. "5531999999999").
 // Left empty, WhatsApp opens its own contact picker.
 const PARTNER_WHATSAPP = "5534996686815";
+const PUBLIC_URL = "https://leosalga.github.io/como-esta-meu-amorzinho/";
 
 /* ---------- Daily clock ---------- */
 // The site's "day" rolls over at 23:59, so from then on it already shows tomorrow's content.
@@ -342,29 +343,11 @@ function renderResult(m){
   $("#resultMsg").textContent = day.text;
   const msg = `${greeting()}, meu amor! Hoje eu estou ${m.lower}.`;
   const base = PARTNER_WHATSAPP ? `https://wa.me/${PARTNER_WHATSAPP}` : "https://wa.me/";
-  // wa.me links cannot carry an image, so the fallback adds the public photo URL (WhatsApp shows a preview of it).
-  const photoUrl = location.protocol.startsWith("http") ? new URL(encodeURI(m.photo), location.href).href : "";
-  $("#btnWhats").href = `${base}?text=${encodeURIComponent(photoUrl ? `${msg} ${photoUrl}` : msg)}`;
-  shareText = msg;
-  shareFile = null;
-  if (photoUrl && navigator.canShare){
-    fetch(photoUrl).then(r => r.blob()).then(b => {
-      const f = new File([b], `${m.id}.png`, { type: b.type || "image/png" });
-      if (navigator.canShare({ files:[f] })) shareFile = f;
-    }).catch(() => {});
-  }
+  // A wa.me link cannot carry an image, but it can carry a link whose page has Open Graph tags:
+  // WhatsApp then shows the mood's cat photo as a preview card inside the chat.
+  $("#btnWhats").href = `${base}?text=${encodeURIComponent(`${msg} ${PUBLIC_URL}gatinho/${m.id}.html`)}`;
   renderWeek();
 }
-
-// On phones the share sheet sends the cat photo together with the text (she picks the chat in WhatsApp).
-let shareFile = null, shareText = "";
-$("#btnWhats").addEventListener("click", (e) => {
-  if (!shareFile) return;
-  e.preventDefault();
-  navigator.share({ files:[shareFile], text: shareText }).catch((err) => {
-    if (err && err.name !== "AbortError") window.open($("#btnWhats").href, "_blank", "noopener");
-  });
-});
 
 function renderWeek(){
   const data = load();
