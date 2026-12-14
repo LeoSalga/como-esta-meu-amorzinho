@@ -166,6 +166,10 @@ noscript{position:fixed;inset:0;z-index:50;display:grid;place-items:center;backg
   <button type="button" id="btnPlay" aria-label="Tocar música" aria-pressed="false">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
   </button>
+  <button type="button" id="btnLoad" hidden aria-label="Carregar músicas neste aparelho">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+  </button>
+  <input type="file" id="fileLoad" accept="audio/*,.mp3,.aac,.m4a" multiple hidden>
   <button type="button" id="btnNext" aria-label="Próxima música">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
   </button>
@@ -635,17 +639,17 @@ function burst(x, y, n){
 // Songs are played from their official YouTube videos through the embedded player (nothing is downloaded or hosted here).
 // Three songs are picked per day, so they change every day; a track composed from today's date is the fallback.
 const SONGS = [
-  { name:"(I Just) Died in Your Arms · Cutting Crew", yt:"6dOwHzCHfgA", file:"músicas/The_Cutting_Crew_-_I_Just_Died_In_Your_Arms_Tonight_(mp3.pm).aac" },
-  { name:"Perfect · Ed Sheeran", yt:"2Vv-BfVoq4g", file:"músicas/Ed Sheeran - Perfect-1-1.mp3" },
-  { name:"Thinking Out Loud · Ed Sheeran", yt:"lp-EO5I60KA", file:"músicas/Edsheeran_-_thinking_out_loud_(mp3.pm).mp3" },
-  { name:"Photograph · Ed Sheeran", yt:"nSDgHBxUbVQ", file:"músicas/edsheeran._-_photograph_(mp3.pm).mp3" },
-  { name:"Sosseguei · Jorge & Mateus", yt:"vZcjAmfkemk", file:"músicas/Jorge_Mateus_-_Sosseguei_Ao_Vivo_Ao_Vivo_(mp3.pm).mp3" },
-  { name:"Amo Noite e Dia · Jorge & Mateus", yt:"nSSceWPREBA", file:"músicas/Jorge_Mateus_-_Amo_Noite_E_Dia_Filipe_Guerra_Remix_Filipe_Guerra_Remix_(mp3.pm).mp3" },
-  { name:"Flor e o Beija-Flor · Henrique & Juliano", yt:"LmRrLl8aLfE", file:"músicas/Henrique_Juliano_feat._Mar_lia_Mendon_a_-_Flor_e_o_Beija-Flor_Ao_Vivo_Ao_Vivo_(mp3.pm).mp3" },
-  { name:"All of Me · John Legend", yt:"450p7goxZqg", file:"músicas/John Legend - All of me (lyrics).mp3" },
-  { name:"A Thousand Years · Christina Perri", yt:"rtOvBOTyX00", file:"músicas/Christina Perri A Thousand Years Lyrics.mp3" },
-  { name:"Can't Help Falling in Love · Elvis Presley", yt:"vGJTaP6anOU", file:"músicas/Elvis Presley - Cant Help Falling In Love (FAWAZ).mp3" },
-  { name:"Paredes · Jorge & Mateus", file:"músicas/Jorge_e_Mateus_-_Como_Sempre_Feito_Nunca_-_2016_-_07_-_Paredes_(mp3.pm).mp3" }
+  { id:"died", match:/died|cutting/i, name:"(I Just) Died in Your Arms · Cutting Crew", yt:"6dOwHzCHfgA", file:"músicas/The_Cutting_Crew_-_I_Just_Died_In_Your_Arms_Tonight_(mp3.pm).aac" },
+  { id:"perfect", match:/perfect/i, name:"Perfect · Ed Sheeran", yt:"2Vv-BfVoq4g", file:"músicas/Ed Sheeran - Perfect-1-1.mp3" },
+  { id:"thinking", match:/thinking/i, name:"Thinking Out Loud · Ed Sheeran", yt:"lp-EO5I60KA", file:"músicas/Edsheeran_-_thinking_out_loud_(mp3.pm).mp3" },
+  { id:"photograph", match:/photograph/i, name:"Photograph · Ed Sheeran", yt:"nSDgHBxUbVQ", file:"músicas/edsheeran._-_photograph_(mp3.pm).mp3" },
+  { id:"sosseguei", match:/sosseguei/i, name:"Sosseguei · Jorge & Mateus", yt:"vZcjAmfkemk", file:"músicas/Jorge_Mateus_-_Sosseguei_Ao_Vivo_Ao_Vivo_(mp3.pm).mp3" },
+  { id:"amonoite", match:/amo.?noite/i, name:"Amo Noite e Dia · Jorge & Mateus", yt:"nSSceWPREBA", file:"músicas/Jorge_Mateus_-_Amo_Noite_E_Dia_Filipe_Guerra_Remix_Filipe_Guerra_Remix_(mp3.pm).mp3" },
+  { id:"flor", match:/flor.*beija/i, name:"Flor e o Beija-Flor · Henrique & Juliano", yt:"LmRrLl8aLfE", file:"músicas/Henrique_Juliano_feat._Mar_lia_Mendon_a_-_Flor_e_o_Beija-Flor_Ao_Vivo_Ao_Vivo_(mp3.pm).mp3" },
+  { id:"allofme", match:/all.?of.?me/i, name:"All of Me · John Legend", yt:"450p7goxZqg", file:"músicas/John Legend - All of me (lyrics).mp3" },
+  { id:"thousand", match:/thousand/i, name:"A Thousand Years · Christina Perri", yt:"rtOvBOTyX00", file:"músicas/Christina Perri A Thousand Years Lyrics.mp3" },
+  { id:"falling", match:/falling/i, name:"Can't Help Falling in Love · Elvis Presley", yt:"vGJTaP6anOU", file:"músicas/Elvis Presley - Cant Help Falling In Love (FAWAZ).mp3" },
+  { id:"paredes", match:/paredes/i, name:"Paredes · Jorge & Mateus", file:"músicas/Jorge_e_Mateus_-_Como_Sempre_Feito_Nunca_-_2016_-_07_-_Paredes_(mp3.pm).mp3" }
 ];
 function rng(seed){
   return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
@@ -696,7 +700,38 @@ const Music = (() => {
   const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
   const btn = $("#btnPlay"), nameEl = $("#trackName");
   const badFiles = new Set();
-  const useFile = (t) => !!t.file && !badFiles.has(t.file);
+  // Songs the person loaded onto this device (kept in IndexedDB; object URLs by song id).
+  const libUrls = new Map();
+  const useFile = (t) => (libUrls.has(t.id) || !!t.file) && !badFiles.has(t.id);
+  const srcOf = (t) => libUrls.get(t.id) || encodeURI(t.file);
+  const DB = "luiza-musicas";
+  const dbOpen = () => new Promise((res, rej) => {
+    const r = indexedDB.open(DB, 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("f");
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+  async function libRead(){
+    try {
+      const db = await dbOpen();
+      await new Promise(res => {
+        const q = db.transaction("f").objectStore("f").openCursor();
+        q.onsuccess = () => { const c = q.result; if (c){ libUrls.set(c.key, URL.createObjectURL(c.value)); c.continue(); } else res(); };
+        q.onerror = () => res();
+      });
+    } catch(e){}
+  }
+  async function libSave(files){
+    const db = await dbOpen();
+    let n = 0;
+    for (const f of files){
+      const song = SONGS.find(x => x.match.test(f.name));
+      if (!song) continue;
+      await new Promise((res, rej) => { const tx = db.transaction("f","readwrite"); tx.objectStore("f").put(f, song.id); tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
+      if (libUrls.has(song.id)) URL.revokeObjectURL(libUrls.get(song.id));
+      libUrls.set(song.id, URL.createObjectURL(f)); badFiles.delete(song.id); n++;
+    }
+    return n;
+  }
   const isYT = () => !!TRACKS[idx].yt && !useFile(TRACKS[idx]);
 
   /* --- YouTube embed --- */
@@ -787,10 +822,10 @@ const Music = (() => {
     stopSources();
     if (useFile(cur)){
       // Local file: starts instantly. If it is missing (e.g. on the published site) fall back to YouTube.
-      const a = new Audio(encodeURI(cur.file));
+      const a = new Audio(srcOf(cur));
       a.preload = "auto";
       a.onended = () => { if (playing) nextTrack(); };
-      a.onerror = () => { badFiles.add(cur.file); if (playing && TRACKS[idx] === cur) startTrack(); };
+      a.onerror = () => { badFiles.add(cur.id); if (playing && TRACKS[idx] === cur) startTrack(); };
       el = a;
       a.play().catch(() => {});
       return;
@@ -884,7 +919,22 @@ const Music = (() => {
   ["pointerdown","keydown","touchstart"].forEach(ev => document.addEventListener(ev, unlock, { passive:true }));
   document.addEventListener("visibilitychange", () => { if (!document.hidden) unlock(); });
 
+  // Setup helper: open the site with ?musicas to show a button that loads the song files onto this device.
+  if (/[?&]musicas\b/.test(location.search)){
+    const bl = $("#btnLoad"), fi = $("#fileLoad");
+    bl.hidden = false;
+    bl.addEventListener("click", () => fi.click());
+    fi.addEventListener("change", async () => {
+      nameEl.textContent = "Guardando músicas…";
+      let n = 0;
+      try { n = await libSave([...fi.files]); } catch(e){}
+      nameEl.textContent = n ? n + " música(s) guardada(s) neste aparelho" : "Nenhuma música reconhecida";
+      if (n && playing) setTimeout(startTrack, 1200);
+    });
+  }
+
   return {
+    ready: libRead(),
     autoStart(){
       let pref = null; try { pref = localStorage.getItem("luiza-music"); } catch(e){}
       if (pref !== "off") play();
@@ -892,7 +942,7 @@ const Music = (() => {
   };
 })();
 
-Music.autoStart();
+Music.ready.then(() => Music.autoStart());
 
 /* ---------- Daily reset at 23:59 ---------- */
 const LOADED_DAY = dateKey();
